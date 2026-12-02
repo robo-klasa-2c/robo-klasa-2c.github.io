@@ -328,7 +328,24 @@ function genMul() {
   const q = `Robo ma ${a} ${plural(a, 'słoik', 'słoiki', 'słoików')}. W każdym ${plural(b, 'jest', 'są', 'jest')} ${b} ${plural(b, 'kulka', 'kulki', 'kulek')}. Ile kulek ma Robo?`;
   return numQ(q, p, { after: `${a} × ${b} = ${p}. Robo ma ${p} ${plural(p, 'kulkę', 'kulki', 'kulek')}.` });
 }
-const TOPICS = [['mul', '✖️ Mnożenie', genMul], ['en', '🇬🇧 Angielski', genSlimeEn], ['mix', '🎲 Wszystko', () => pick([genMul, genMul, genSlimeEn, genMath, genPl])()]];
+function genDiv() {                       // division with ":" like at school; dividend up to 30
+  const k = rnd(6), b = between(2, 5), q = between(1, Math.min(10, Math.floor(30 / b))), d = b * q;
+  if (k === 0 || k === 1) return numQ('Ile to jest?', q, { show: `${d} : ${b}`, say: `Ile to jest ${d} podzielić przez ${b}?`, after: `${d} : ${b} = ${q}, bo ${b} × ${q} = ${d}` });
+  if (k === 2) return numQ('Jakiej liczby brakuje?', b, { show: `${d} : ? = ${q}`, say: `${d} podzielić przez ile równa się ${q}?`, after: `${d} : ${b} = ${q}, bo ${b} × ${q} = ${d}` });
+  if (k === 3) {
+    const n = between(2, Math.min(6, Math.floor(30 / b))), g = `<span style="width:${n > 2 ? 78 : 54}px">${'💧'.repeat(n)}</span>`;
+    return numQ('Ile kropli jest w jednej grupie?', n, { html: `<div class="grps">${g.repeat(b)}</div>`, show: `<span style="font-size:.6em">${b * n} : ${b} = ?</span>`,
+      say: `${b * n} kropli podzielono po równo na ${b} ${plural(b, 'grupę', 'grupy', 'grup')}. Ile kropli jest w jednej grupie?`, after: `${b * n} : ${b} = ${n}` });
+  }
+  if (k === 4) {
+    const n = between(2, Math.min(7, Math.floor(30 / b))), all = b * n;
+    const q4 = `Na jeden slime idą ${b} łyżki kleju. Robo ma ${all} łyżek kleju. Ile slime'ów zrobi?`;
+    return numQ(q4, n, { after: `${all} : ${b} = ${n}. Robo zrobi ${n} ${plural(n, "slime", "slime'y", "slime'ów")}.` });
+  }
+  const n = 2 * between(2, 15);
+  return numQ(`Ile to jest połowa z ${n}?`, n / 2, { show: `połowa z ${n}`, after: `Połowa z ${n} to ${n / 2}, bo ${n} : 2 = ${n / 2}` });
+}
+const TOPICS = [['mul', '✖️ Mnożenie', genMul], ['div', '➗ Dzielenie', genDiv], ['en', '🇬🇧 Angielski', genSlimeEn], ['mix', '🎲 Wszystko', () => pick([genMul, genDiv, genSlimeEn, genMath, genPl])()]];
 
 /* ================= slime physics: a ring of points held by springs ================= */
 const cv = $('#cv'), ctx = cv.getContext('2d');
