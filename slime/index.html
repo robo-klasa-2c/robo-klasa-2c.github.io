@@ -1,0 +1,631 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Robo Slime Lab – klasa 2c</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Fredoka:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../wspolne/robo.css?v=08583d55">
+<style>
+  /* Robo Slime Lab: a soft-body slime on a canvas (poke, pull, squash, stir); ingredients are bought with drops earned for lesson questions. */
+  body { touch-action: manipulation; }
+  .hud { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; color: #fff; margin-bottom: 10px; }
+  .hud a.pill { text-decoration: none; }
+  .hud .nm { font-family: var(--display); font-size: clamp(20px, 3.4vw, 28px); font-weight: 600; margin-right: auto; }
+  .drops { background: #4FC3F7; color: #01303f; }
+  .stage { position: relative; border-radius: 24px; overflow: hidden; box-shadow: 0 8px 0 rgba(0,0,0,.25); background: #FCE4EC; }
+  .stage canvas { display: block; width: 100%; height: min(58vh, 480px); touch-action: none; cursor: grab; }
+  .stage canvas.grab { cursor: grabbing; }
+  .ov { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 12px; background: rgba(13,27,62,.55); }
+  .ov[hidden] { display: none; }
+  .toast { position: absolute; left: 50%; top: 12px; transform: translateX(-50%); background: rgba(38,50,56,.9); color: #fff; border-radius: 14px;
+           padding: 8px 14px; font-weight: 700; font-size: 15px; pointer-events: none; transition: opacity .4s; text-align: center; max-width: 90%; }
+  .toast.hide { opacity: 0; }
+  .tip { position: absolute; left: 0; right: 0; bottom: 10px; text-align: center; font-size: 14px; color: rgba(38,50,56,.55); pointer-events: none; }
+  .glow .tip { color: rgba(255,255,255,.55); }
+
+  .qcard { background: #fff; color: var(--ink); border-radius: 22px; padding: 16px 18px; width: 100%; max-width: 560px; max-height: 100%; overflow: auto; text-align: center; }
+  .qcard h2 { font-family: var(--display); font-size: clamp(20px, 3.4vw, 28px); margin: 0 0 4px; }
+  .qcard .sub { color: var(--muted); font-size: 14px; margin-bottom: 8px; }
+  .qcard .q { font-size: clamp(19px, 3.4vw, 25px); font-weight: 700; margin: 8px 0; line-height: 1.35; }
+  .qcard .show { font-family: var(--display); font-size: clamp(40px, 9vw, 64px); line-height: 1.15; margin: 4px 0; }
+  .qcard .sw { width: 96px; height: 80px; margin: 4px auto; }
+  .qcard p { font-size: 17px; line-height: 1.5; margin: 6px 0; }
+  .grps { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 6px 0; }
+  .grps span { display: inline-flex; flex-wrap: wrap; justify-content: center; gap: 1px; padding: 4px; border: 3px dashed #9575CD; border-radius: 12px; font-size: 22px; line-height: 1.1; }
+  .qopts { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin-top: 10px; }
+  .qopts button { border: 3px solid var(--line); background: #fff; border-radius: 18px; padding: 10px; min-height: 58px; font-size: clamp(18px, 3vw, 22px); font-weight: 700; }
+  .qopts button:hover { border-color: var(--accent); }
+  .qopts button.ok { border-color: var(--ok); background: #E8F5E9; }
+  .qopts button.bad { border-color: var(--bad); background: #FFEBEE; opacity: .55; pointer-events: none; animation: shake .4s; }
+  .qcard .row { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+  .qcard .after { color: #2E7D32; font-weight: 700; margin-top: 8px; min-height: 1.4em; }
+  .bigbtn { border: 0; border-radius: 18px; padding: 12px 18px; font-size: 18px; font-weight: 700; background: var(--accent); color: #fff; box-shadow: 0 4px 0 rgba(0,0,0,.2); }
+  .bigbtn.alt { background: #ECEFF1; color: var(--ink); }
+  .bigbtn.go { background: #43A047; }
+  @keyframes shake { 0%,100% { transform: none; } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+
+  .bar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin: 14px 0 12px; }
+  .bar .bigbtn { flex: 1 1 220px; }
+  .topics { display: flex; gap: 6px; flex-wrap: wrap; color: #fff; align-items: center; font-size: 14px; }
+  .topics button { border: 2px solid rgba(255,255,255,.35); background: transparent; color: #fff; border-radius: 14px; padding: 5px 10px; font-weight: 700; font-size: 14px; }
+  .topics button.sel { background: #fff; color: var(--ink); border-color: #fff; }
+  .shelf { background: var(--card); border-radius: 22px; padding: 12px 16px; margin-bottom: 12px; }
+  .shelf h3 { font-family: var(--display); margin: 0 0 8px; font-size: 20px; }
+  .shelf h3 small { font-family: var(--body); font-weight: 400; color: var(--muted); font-size: 14px; }
+  .items { display: flex; flex-wrap: wrap; gap: 8px; }
+  .item { border: 3px solid var(--line); background: #fff; border-radius: 16px; padding: 6px 10px; font-size: 15px; font-weight: 700; display: inline-flex; align-items: center; gap: 6px; }
+  .item.sel { border-color: var(--accent); background: #E3F2FD; }
+  .item.locked { color: var(--muted); }
+  .item .dot { width: 24px; height: 24px; border-radius: 50% 50% 46% 46%; border: 2px solid #333; flex: none; }
+  .item .price { background: #4FC3F7; color: #01303f; border-radius: 10px; padding: 0 6px; font-size: 13px; }
+  .note { color: rgba(255,255,255,.7); font-size: 13px; text-align: center; margin: 6px 0 20px; }
+  @media (pointer: coarse), (max-width: 760px) { .ov { position: fixed; z-index: 50; background: rgba(13,27,62,.8); } }
+  @media (max-width: 560px) { .hud .nm { flex-basis: 100%; order: -1; font-size: 20px; } .stage canvas { height: 52vh; } }
+</style>
+<!-- Anonymous visit counter (GoatCounter, no cookies); roboTrack(name) records an event such as a finished level. -->
+<script data-goatcounter="https://robo-klasa-2c.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+<script>window.roboTrack = function (n, t) { t = t || 0; try { var g = window.goatcounter; if (g && g.count) g.count({ path: n, title: n, event: true }); else if (t < 20) setTimeout(function () { roboTrack(n, t + 1); }, 500); } catch (e) {} };</script>
+<!-- roboPlayer(section): once per device 'nowy gracz' on the first game start, then 'gracz wraca' at most once a day (only a date is stored). -->
+<script>window.roboPlayer = function (s) { try { var k = 'robo-gracz-' + s, d = new Date().toDateString(), last = localStorage.getItem(k); if (last === d) return; localStorage.setItem(k, d); roboTrack(s + ' · ' + (last ? 'gracz wraca' : 'nowy gracz')); } catch (e) {} };</script>
+</head>
+<body>
+<div class="wrap">
+  <div class="hud">
+    <a class="pill" href="../">◀ Klasa 2c</a>
+    <span class="nm">🧪 Robo Slime Lab</span>
+    <span class="pill drops" id="drops" title="krople na składniki">💧 0</span>
+    <button class="pill" id="sound" aria-label="dźwięk">🔊</button>
+  </div>
+  <div class="stage" id="stage">
+    <canvas id="cv"></canvas>
+    <div class="tip" id="tip">Stukaj, ciągnij za brzeg, przyciśnij i przytrzymaj środek</div>
+    <div class="toast hide" id="toast"></div>
+    <div class="ov" id="ov" hidden></div>
+  </div>
+  <div class="bar">
+    <button class="bigbtn go" id="ask">💧 Zdobądź krople – odpowiedz na pytanie</button>
+    <div class="topics" id="topics"></div>
+  </div>
+  <div class="shelf"><h3>🎨 Kolor <small>– wybierz i zamieszaj palcem w slimie</small></h3><div class="items" id="colors"></div></div>
+  <div class="shelf"><h3>✨ Dodatki <small>– włącz albo wyłącz</small></h3><div class="items" id="extras"></div></div>
+  <p class="note">Krople i składniki zapisują się tylko w tej przeglądarce.</p>
+</div>
+<script>
+'use strict';
+const $ = s => document.querySelector(s);
+const rnd = n => Math.floor(Math.random() * n), pick = a => a[rnd(a.length)], coin = () => Math.random() < .5;
+const between = (a, b) => a + rnd(b - a + 1);
+const shuffle = a => { const b = [...a]; for (let i = b.length - 1; i > 0; i--) { const j = rnd(i + 1); [b[i], b[j]] = [b[j], b[i]]; } return b; };
+const sample = (a, k) => shuffle(a).slice(0, k);
+const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+const kropli = n => `${n === 1 ? 'jedną' : n === 2 ? 'dwie' : n} ${plural(n, 'kroplę', 'krople', 'kropli')}`;   // the reader would say "dwa krople"
+const plural = (n, one, few, many) => n === 1 ? one : (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14)) ? few : many;
+function track(what) { try { if (window.roboTrack) window.roboTrack(`slime · ${what}`); } catch (e) { /* never break the game */ } }
+
+/* ================= ingredients ================= */
+const COLORS = [   // id, name, main colour, price in drops (0 = free)
+  ['pink', 'różowy', '#F48FB1', 0], ['blue', 'niebieski', '#64B5F6', 0], ['green', 'zielony', '#81C784', 0],
+  ['purple', 'fioletowy', '#B388FF', 3], ['yellow', 'żółty', '#FFE066', 3], ['orange', 'pomarańczowy', '#FFB74D', 3],
+  ['mint', 'miętowy', '#80CBC4', 3], ['red', 'czerwony', '#EF5350', 3], ['clear', 'przezroczysty', '#B3E5FC', 4],
+];
+const EXTRAS = [   // id, name, icon, price
+  ['gold', 'złoty brokat', '✨', 2], ['silver', 'srebrny brokat', '🌟', 2], ['rainbow', 'tęczowy brokat', '🌈', 4],
+  ['beads', 'kuleczki', '🫧', 3], ['pearl', 'perłowy połysk', '🦪', 3], ['marble', 'marmurek', '🌀', 3],
+  ['eyes', 'oczka', '👀', 3], ['glow', 'świeci w ciemności', '🌙', 5],
+];
+
+/* ================= save (only in this browser) ================= */
+const SAVE_KEY = 'robo-slime-2c';
+const DEF = { drops: 0, owned: [], color: 'pink', extras: [], sound: true, topic: 'mul', answered: 0 };
+let save;
+try { save = Object.assign({}, DEF, JSON.parse(localStorage.getItem(SAVE_KEY) || '{}')); } catch (e) { save = { ...DEF }; }
+const store = () => { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) {} };
+const owns = id => save.owned.includes(id) || [...COLORS, ...EXTRAS].some(x => x[0] === id && x[x.length - 1] === 0);
+
+/* ================= sound & speech ================= */
+let actx = null, voice = null;
+function ac() { try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === 'suspended') actx.resume(); return actx; } catch (e) { return null; } }
+function tone(freqs, dur = .1, type = 'triangle', vol = .07) {
+  if (!save.sound) return; const a = ac(); if (!a) return;
+  freqs.forEach((f, i) => {
+    const o = a.createOscillator(), g = a.createGain(), t = a.currentTime + i * dur;
+    o.type = type; o.frequency.value = f;
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .015); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+    o.connect(g).connect(a.destination); o.start(t); o.stop(t + dur + .03);
+  });
+}
+let noiseBuf = null;
+function squelch(vol = .35, f0 = 380, f1 = 1300, dur = .22) {     // wet slime sound: noise through a sweeping band-pass filter
+  if (!save.sound) return; const a = ac(); if (!a) return;
+  if (!noiseBuf) { noiseBuf = a.createBuffer(1, a.sampleRate * .6, a.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+  const s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain(), t = a.currentTime;
+  s.buffer = noiseBuf; f.type = 'bandpass'; f.Q.value = 3.5;
+  f.frequency.setValueAtTime(f0 * (.8 + Math.random() * .4), t); f.frequency.exponentialRampToValueAtTime(f1 * (.8 + Math.random() * .4), t + dur);
+  g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .02); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+  s.connect(f).connect(g).connect(a.destination); s.start(t, Math.random() * .3); s.stop(t + dur + .05);
+}
+function pop(f0 = 700, f1 = 160, dur = .12, vol = .12) {
+  if (!save.sound) return; const a = ac(); if (!a) return;
+  const o = a.createOscillator(), g = a.createGain(), t = a.currentTime;
+  o.type = 'sine'; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur);
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+  o.connect(g).connect(a.destination); o.start(t); o.stop(t + dur + .02);
+}
+const buzz = ms => { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) {} };
+const SFX = { ok: () => tone([523, 659, 784, 1047], .09), bad: () => tone([196, 165], .14), buy: () => tone([784, 988, 1319, 1568], .07), click: () => tone([700], .03, 'square', .03) };
+/* copied from obby/index.html – keep the reader rules in sync with wspolne/robo.js, obby and robo3d */
+const ROBOTIC = /eloquence|\b(eddy|flo|grandma|grandpa|reed|rocko|sandy|shelley|albert|fred|junior|kathy|ralph|zarvox|trinoids|whisper|bubbles|jester|organ|superstar|wobble|bells|boing|cellos|bahh)\b/i;
+let enVoice = null;
+function voiceScore(v, want) {
+  const lang = (v.lang || '').toLowerCase().replace('_', '-'), id = `${v.name} ${v.voiceURI}`;
+  if (!lang.startsWith(want.slice(0, 2))) return -1;
+  let s = lang === want ? 100 : 50;
+  if (/natural|neural/i.test(id)) s += 40; if (/premium/i.test(id)) s += 35; if (/enhanced/i.test(id)) s += 30; if (/google/i.test(id)) s += 25;
+  if (ROBOTIC.test(id)) s -= 80;
+  return s;
+}
+function loadVoice() {
+  if (!('speechSynthesis' in window)) return;
+  let top = -1, topEn = -1;
+  speechSynthesis.getVoices().forEach(v => {
+    const s = voiceScore(v, 'pl-pl'); if (s > top) { top = s; voice = v; }
+    const e = voiceScore(v, 'en-gb'); if (e > topEn) { topEn = e; enVoice = v; }
+  });
+}
+if ('speechSynthesis' in window) { loadVoice(); speechSynthesis.onvoiceschanged = loadVoice; }
+/* English words are marked <span lang="en">…</span> and read by an English voice; the rest by the Polish one. */
+const en = w => `<span lang="en">${w}</span>`;
+const strip = s => String(s || '').replace(/<[^>]+>/g, '');
+function speechParts(text) {
+  const s = String(text || ''), parts = [], re = /<span lang="en">([\s\S]*?)<\/span>/g;
+  let at = 0;
+  s.replace(re, (m, e, i) => { parts.push([s.slice(at, i), false], [e, true]); at = i + m.length; return m; });
+  parts.push([s.slice(at), false]);
+  return parts.map(([t, e]) => [e ? strip(t).replace(/\s+/g, ' ').trim() : spokenMath(strip(t)), e]).filter(([t]) => /[\p{L}\p{N}]/u.test(t));
+}
+/* Voices skip "=" (so "4 − 1 = 3" sounded like "cztery minus jeden trzy"): say the signs as words. */
+/* Voices read the digit 2 always as "dwa". Polish needs "dwie" before feminine nouns ("dwie kury"),
+   "dwóch" before -ach ("w dwóch butelkach") and "dwoma" before -ami ("z dwoma litrami"). */
+const FEM = /^(dziesiąt|grup|łap|jednoś|kacz|kur[yaą]?$|kurk|nog|osob|butel|półlitrowe|krow|gwiazd|monet|godzin|minut|sekund|kred|książ|liter[yk]|sylab|głosk|samogłos|ręce|ręk|grusz|śliw|kost|piłk|lal|kart|owc|ryb|par[yaą]?$|stron|częś|połów|ćwiart|cyfr|liczb|łyż|szklan|filiżan|kropk|kres|figur|ścian|nut|zabaw|mrów|pszcz|żab|mysz|koz|kul|wież|rzecz|świeczk|świec|kanapk|bułk|marchew|cytryn|pomarańcz|truskaw|wiśni|czeresn|dyni|róż|sow|wiewiór|bied|ćwiartk|połówk|szklank|tablic|ławk|rodzin|dziewczyn|córk|siostr|babć|cioc|pani|panie)/u;
+const TWO_RE = /(?<![\d,.])(\d*)2(?=\s+([\p{L}]+))/gu;
+function polishTwo(m, head, word) {
+  if (head.endsWith('1')) return m;                                   // 12, 112: "dwanaście"
+  const w = word.toLowerCase(), tens = head ? head + '0 ' : '';
+  if (!head && /ach$/.test(w)) return 'dwóch';
+  if (!head && /ami$/.test(w)) return 'dwoma';
+  return FEM.test(w) ? tens + 'dwie' : m;
+}
+function spokenMath(t) {
+  return t.replace(/\s*=\s*/g, ' to ').replace(/(?<=\d)\s*[−-]\s*(?=\d)/g, ' minus ').replace(/(?<=\d)\s*\+\s*(?=\d)/g, ' plus ').replace(/(?<=\d)\s*[×·]\s*(?=\d)/g, ' razy ').replace(TWO_RE, polishTwo).replace(/(\d)\.(?=\s|$)/g, '$1,').replace(/,\s*$/, '').replace(/\s+/g, ' ').trim();
+}
+function say(text) {
+  const parts = speechParts(text);
+  if (!save.sound || !parts.length || !('speechSynthesis' in window)) return;
+  try {
+    speechSynthesis.cancel();
+    for (const [t, e] of parts) {
+      const u = new SpeechSynthesisUtterance(t);
+      u.lang = e ? 'en-GB' : 'pl-PL'; const v = e ? enVoice : voice; if (v) u.voice = v; u.rate = e ? .9 : .95;
+      speechSynthesis.speak(u);
+    }
+  } catch (e) {}
+}
+const sayS = t => say(String(t).replace(/slim(?:e'?)?/gi, 'slajm'));   // the reader says "slajm", "slajma", "slajmie" – not "slime"
+
+/* ================= questions ================= */
+/* lesson questions copied from obby/index.html */
+const NOM = ['', 'pierwsza', 'druga', 'trzecia', 'czwarta', 'piąta', 'szósta', 'siódma', 'ósma', 'dziewiąta', 'dziesiąta', 'jedenasta', 'dwunasta'];
+const GEN = ['', 'pierwszej', 'drugiej', 'trzeciej', 'czwartej', 'piątej', 'szóstej', 'siódmej', 'ósmej', 'dziewiątej', 'dziesiątej', 'jedenastej', 'dwunastej'];
+const DAYS = ['poniedziałek', 'wtorek', 'środa', 'czwartek', 'piątek', 'sobota', 'niedziela'];
+const PO = ['poniedziałku', 'wtorku', 'środzie', 'czwartku', 'piątku', 'sobocie', 'niedzieli'];
+const EN_NAMES = {
+  red: ['#E53935', 'czerwony'], blue: ['#1E88E5', 'niebieski'], green: ['#43A047', 'zielony'], yellow: ['#FDD835', 'żółty'],
+  orange: ['#FB8C00', 'pomarańczowy'], pink: ['#F06292', 'różowy'], purple: ['#8E24AA', 'fioletowy'], white: ['#F5F5F5', 'biały'],
+  black: ['#37474F', 'czarny'], grey: ['#9E9E9E', 'szary'], brown: ['#795548', 'brązowy'],
+};
+const NW = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen'];
+const TOYS = [['⚽', 'ball'], ['🤖', 'robot'], ['🚲', 'bike'], ['🧸', 'teddy bear'], ['🚂', 'train'], ['🛴', 'scooter'], ['🚀', 'spaceship'],
+  ['📺', 'TV'], ['💻', 'computer'], ['⌚', 'watch'], ['🚗', 'car'], ['🎮', 'computer game']];
+const THEATRE = [['Kto ogląda przedstawienie?', 'widz'], ['Kto gra role na scenie?', 'aktor'], ['Kto kieruje przygotowaniem przedstawienia?', 'reżyser'],
+  ['Co oddziela scenę od widowni?', 'kurtyna'], ['Czego potrzebujesz, żeby wejść do teatru?', 'bilet'], ['Co mocno oświetla scenę?', 'reflektor'],
+  ['Dzięki czemu z daleka dobrze widać aktorów?', 'lornetka'], ['Kto robi aktorom makijaż i fryzury?', 'charakteryzator']];
+const SENT = [['Czy pada deszcz', '?'], ['Gdzie jest kurtyna', '?'], ['Kiedy zaczyna się przedstawienie', '?'], ['Uważaj na lawę', '!'],
+  ['Zamknij drzwi', '!'], ['Skacz wysoko', '!'], ['Robo lubi teatr', '.'], ['Dziś świeci słońce', '.'], ['Magnes przyciąga spinacz', '.']];
+const MARK = { '.': ['kropka', 'oznajmujące'], '?': ['pytajnik', 'pytające'], '!': ['wykrzyknik', 'rozkazujące'] };
+const VWORDS = ['kurtyna', 'aktor', 'magnes', 'bilet', 'scena', 'lornetka', 'teatr', 'pogoda', 'kaczka', 'termometr', 'burza', 'robot', 'planeta', 'deszcz', 'łabędź'];
+const MAG = [['📎', 'spinacz', true], ['🔑', 'klucz', true], ['🔩', 'śrubę', true], ['🧷', 'agrafkę', true], ['✏️', 'ołówek', false], ['🍎', 'jabłko', false],
+  ['🧸', 'misia', false], ['📄', 'kartkę', false], ['🎈', 'balon', false]];
+const INSTR = [['Czym mierzymy temperaturę?', 'termometrem'], ['Czym mierzymy prędkość wiatru?', 'wiatromierzem'],
+  ['Czym mierzymy ilość opadów?', 'deszczomierzem'], ['Czym mierzymy ciśnienie?', 'barometrem']];
+const DUCK = [['Kim okazało się brzydkie kaczątko?', 'pięknym łabędziem', ['pięknym łabędziem', 'dużą kaczką', 'szarą gęsią']],
+  ['Kto napisał „Brzydkie kaczątko”?', 'Hans Christian Andersen', ['Hans Christian Andersen', 'Jan Brzechwa', 'Julian Tuwim']],
+  ['Która pora roku była dla kaczątka najtrudniejsza?', 'zima', ['zima', 'wiosna', 'lato']],
+  ['Czego uczy baśń?', 'Nie oceniaj innych po wyglądzie.', ['Nie oceniaj innych po wyglądzie.', 'Zawsze bądź najszybszy.', 'Zimą nie wychodź z domu.']]];
+
+const mk = (q, ans, pool, extra = {}) => { const opts = shuffle([ans, ...sample(pool.filter(x => x !== ans), 2)]); return { q, opts, ok: opts.indexOf(ans), say: q, ...extra }; };
+function numQ(q, r, extra = {}) {
+  const cand = [...new Set([r + 1, r - 1, r + 2, r - 2, r + 10])].filter(x => x >= 0 && x !== r);
+  const opts = shuffle([r, ...sample(cand, 2)]).map(String);
+  return { q, opts, ok: opts.indexOf(String(r)), say: q, ...extra };
+}
+function genMath() {
+  const k = rnd(7);
+  if (k === 0) { const a = between(5, 9), b = between(11 - a, 9); return numQ('Ile to jest?', a + b, { show: `${a} + ${b}`, say: `Ile to jest ${a} dodać ${b}?`, after: `${a} + ${b} = ${a + b}` }); }
+  if (k === 1) { const a = between(11, 18), b = between(a - 9, 9); return numQ('Ile to jest?', a - b, { show: `${a} − ${b}`, say: `Ile to jest ${a} odjąć ${b}?`, after: `${a} − ${b} = ${a - b}` }); }
+  if (k === 2) {
+    const n = pick(Array.from({ length: 78 }, (_, i) => i + 21).filter(x => x % 10)), tens = coin(), q = `Ile ${tens ? 'dziesiątek' : 'jedności'} ma liczba ${n}?`;
+    return numQ(q, tens ? Math.floor(n / 10) : n % 10, { show: String(n), after: `${n} = ${Math.floor(n / 10) * 10} + ${n % 10}` });
+  }
+  if (k === 3) {
+    const even = coin(), nums = Array.from({ length: 19 }, (_, i) => i + 2);
+    const ans = pick(nums.filter(n => (n % 2 === 0) === even)), others = sample(nums.filter(n => (n % 2 === 0) !== even), 2);
+    const q = `Która liczba jest ${even ? 'parzysta' : 'nieparzysta'}?`, opts = shuffle([ans, ...others]).map(String);
+    return { q, opts, ok: opts.indexOf(String(ans)), say: q, after: `${ans} jest ${even ? 'parzysta' : 'nieparzysta'}.` };
+  }
+  if (k === 4) {
+    const h = between(1, 11), ph = [`kwadrans po ${GEN[h]}`, `wpół do ${GEN[h + 1]}`, `za kwadrans ${NOM[h + 1]}`], t = rnd(3);
+    const opts = shuffle(ph);
+    return { q: 'Jak powiesz, która jest godzina?', show: `${h}:${['15', '30', '45'][t]}`, opts, ok: opts.indexOf(ph[t]), say: 'Jak powiesz, która jest godzina?', after: `${h}:${['15', '30', '45'][t]} to ${ph[t]}.` };
+  }
+  if (k === 5) { const i = rnd(7), q = `Jaki dzień jest po ${PO[i]}?`; return mk(q, DAYS[(i + 1) % 7], DAYS, { after: `Po ${PO[i]} jest ${DAYS[(i + 1) % 7]}.` }); }
+  if (coin()) { const a = between(5, 9), b = between(5, 9), q = `Robo zebrał ${a} monet, a potem jeszcze ${b}. Ile ma monet?`; return numQ(q, a + b, { after: `${a} + ${b} = ${a + b}` }); }
+  const a = between(12, 18), b = between(a - 9, 9), q = `Robo miał ${a} monet. ${b} wpadło do lawy. Ile mu zostało?`;
+  return numQ(q, a - b, { after: `${a} − ${b} = ${a - b}` });
+}
+function genEn() {
+  const k = rnd(4);
+  if (k === 0) { const c = pick(Object.keys(EN_NAMES)); return mk('Jaki to kolor po angielsku?', c, Object.keys(EN_NAMES), { swatch: EN_NAMES[c][0], after: `${EN_NAMES[c][1]} – ${en(c)}` }); }
+  if (k === 1) { const n = between(1, 15); return mk('Jak powiesz tę liczbę po angielsku?', NW[n], [NW[n - 1], NW[n + 1] || NW[n - 2], NW[(n + 5) % 16] || 'one'], { show: String(n), after: `${n} – ${en(NW[n])}` }); }
+  if (k === 2) { const [e, w] = pick(TOYS); return mk('Co to jest po angielsku?', w, TOYS.map(x => x[1]), { show: e, after: en(`It's a ${w}.`) }); }
+  const [e, w] = pick(TOYS), yes = coin(), asked = yes ? w : pick(TOYS.filter(x => x[1] !== w))[1];
+  const opts = ['Yes, it is.', "No, it isn't."];
+  return { q: `Is it a ${asked}?`, show: e, opts, ok: yes ? 0 : 1, say: `Odpowiedz po angielsku. ${en(`Is it a ${asked}?`)}`, after: en(yes ? 'Yes, it is.' : `No, it isn't. It's a ${w}.`) };
+}
+function genPl() {
+  const k = rnd(6);
+  if (k === 0) { const [q, w] = pick(THEATRE); return mk(q, w, THEATRE.map(x => x[1]), { after: `${w[0].toUpperCase() + w.slice(1)}.` }); }
+  if (k === 1) {
+    const [s, m] = pick(SENT), opts = ['.', '?', '!'].map(x => `${x} ${MARK[x][0]}`);
+    return { q: 'Jaki znak postawisz na końcu zdania?', show: `<span style="font-size:.5em">${s}…</span>`, opts, ok: ['.', '?', '!'].indexOf(m), say: `Jaki znak postawisz na końcu zdania: ${s}`, after: `To zdanie ${MARK[m][1]} – na końcu ${MARK[m][0]}.` };
+  }
+  if (k === 2) { const w = pick(VWORDS), n = [...w].filter(ch => 'aąeęioóuy'.includes(ch)).length; return numQ(`Ile samogłosek ma wyraz „${w}”?`, n, { say: `Ile samogłosek ma wyraz ${w}?`, after: `Samogłoski: ${[...w].filter(ch => 'aąeęioóuy'.includes(ch)).join(', ')}.` }); }
+  if (k === 3) {
+    const [e, w, y] = pick(MAG), opts = ['Tak', 'Nie'];
+    return { q: `Czy magnes przyciągnie ${w}?`, show: e, opts, ok: y ? 0 : 1, say: `Czy magnes przyciągnie ${w}?`, after: y ? 'Tak – to jest z żelaza lub stali.' : 'Nie – magnes przyciąga tylko żelazo i stal.' };
+  }
+  if (k === 4) { const [q, a] = pick(INSTR); return mk(q, a, INSTR.map(x => x[1]), { after: `${a[0].toUpperCase() + a.slice(1)}.` }); }
+  const [q, a, o] = pick(DUCK); return mk(q, a, o, { after: a });
+}
+function slimeSwatch(col) {
+  return `<svg class="sw" viewBox="0 0 120 100"><path d="M10 86 C4 60 22 18 60 16 C98 18 116 60 110 86 Z" fill="${col}" stroke="#333" stroke-width="3"/><ellipse cx="44" cy="40" rx="14" ry="8" fill="#fff" opacity=".45"/></svg>`;
+}
+const EN_COL = [['pink', '#F48FB1', 'różowy'], ['blue', '#42A5F5', 'niebieski'], ['green', '#66BB6A', 'zielony'], ['purple', '#9C64F0', 'fioletowy'],
+  ['yellow', '#FDD835', 'żółty'], ['orange', '#FB8C00', 'pomarańczowy'], ['red', '#E53935', 'czerwony'], ['brown', '#795548', 'brązowy'],
+  ['black', '#37474F', 'czarny'], ['white', '#F5F5F5', 'biały'], ['grey', '#9E9E9E', 'szary']];
+function genSlimeEn() {
+  if (rnd(3)) { const [c, hex, pl] = pick(EN_COL); return mk('Jakiego koloru jest ten slime? Odpowiedz po angielsku.', c, EN_COL.map(x => x[0]), { html: slimeSwatch(hex), say: 'Jakiego koloru jest ten slime? Odpowiedz po angielsku.', after: `${pl} – ${en(c)}` }); }
+  return genEn();
+}
+function genMul() {
+  const k = rnd(6);
+  const pair = () => { const a = between(2, 6), b = between(2, Math.min(10, Math.floor(30 / a))); return coin() ? [a, b] : [b, a]; };
+  if (k === 0 || k === 1) { const [a, b] = pair(); return numQ('Ile to jest?', a * b, { show: `${a} × ${b}`, say: `Ile to jest ${a} razy ${b}?`, after: `${a} × ${b} = ${a * b}` }); }
+  if (k === 2) { const [a, b] = pair(); return numQ('Jakiej liczby brakuje?', b, { show: `${a} × ? = ${a * b}`, say: `${a} razy ile równa się ${a * b}?`, after: `${a} × ${b} = ${a * b}` }); }
+  if (k === 3) {
+    const a = between(2, 5), b = between(2, Math.min(5, Math.floor(30 / a))), g = `<span style="width:${b > 2 ? 78 : 54}px">${'💧'.repeat(b)}</span>`;
+    return numQ('Ile jest kropli razem?', a * b, { html: `<div class="grps">${g.repeat(a)}</div>`, say: 'Ile jest kropli razem? Policz grupy i ile kropli jest w jednej grupie.', after: `${a} ${plural(a, 'grupa', 'grupy', 'grup')} po ${b}: ${a} × ${b} = ${a * b}` });
+  }
+  if (k === 4) {
+    const b = between(2, 4), a = between(2, Math.min(7, Math.floor(30 / b))), p = a * b;
+    const q = `Na jeden slime idą ${b} łyżki kleju. Ile łyżek kleju potrzeba na ${a} ${plural(a, "slime", "slime'y", "slime'ów")}?`;
+    return numQ(q, p, { after: `${a} × ${b} = ${p}. Potrzeba ${p} ${plural(p, 'łyżka', 'łyżki', 'łyżek')} kleju.` });
+  }
+  const a = between(2, 6), b = between(2, Math.min(9, Math.floor(30 / a))), p = a * b;
+  const q = `Robo ma ${a} ${plural(a, 'słoik', 'słoiki', 'słoików')}. W każdym ${plural(b, 'jest', 'są', 'jest')} ${b} ${plural(b, 'kulka', 'kulki', 'kulek')}. Ile kulek ma Robo?`;
+  return numQ(q, p, { after: `${a} × ${b} = ${p}. Robo ma ${p} ${plural(p, 'kulkę', 'kulki', 'kulek')}.` });
+}
+const TOPICS = [['mul', '✖️ Mnożenie', genMul], ['en', '🇬🇧 Angielski', genSlimeEn], ['mix', '🎲 Wszystko', () => pick([genMul, genMul, genSlimeEn, genMath, genPl])()]];
+
+/* ================= slime physics: a ring of points held by springs ================= */
+const cv = $('#cv'), ctx = cv.getContext('2d');
+let W = 0, H = 0, DPR = 1, R = 100, HOME = { x: 0, y: 0 }, FLOOR = 0;
+const N = 56;
+const P = Array.from({ length: N }, () => ({ x: 0, y: 0, vx: 0, vy: 0 }));
+let squash = 0, squashV = 0, squashTarget = 0;              // pressing the middle flattens the slime; it wobbles back
+let cx = 0, cy = 0, cvx = 0, cvy = 0;                       // slime centre (it can be dragged a little and springs home)
+const grabs = new Map();                                    // pointerId -> grab info
+function restOff(i) {
+  const a = i / N * Math.PI * 2 - Math.PI / 2, s = squash;
+  return { x: Math.cos(a) * R * 1.18 * (1 + .55 * s), y: Math.sin(a) * R * .82 * (1 - s) + R * .82 * s };   // bottom stays on the table
+}
+function resize() {
+  const r = cv.getBoundingClientRect(); DPR = Math.min(2, window.devicePixelRatio || 1);
+  W = r.width; H = r.height; cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
+  R = Math.min(W * .3, H * .34); FLOOR = H * .82; HOME = { x: W / 2, y: FLOOR - R * .82 + 4 };
+  if (!cx) { cx = HOME.x; cy = HOME.y; P.forEach((p, i) => { const o = restOff(i); p.x = cx + o.x; p.y = cy + o.y; }); }
+}
+function step(dt) {
+  squashV += (250 * (squashTarget - squash) - 9 * squashV) * dt; squash += squashV * dt; squash = Math.max(-.25, Math.min(.42, squash));
+  let mx = 0, my = 0; P.forEach(p => { mx += p.x; my += p.y; }); mx /= N; my /= N;
+  // the centre follows the points' average and is pulled home
+  let fx = 14 * (HOME.x - cx), fy = 14 * (HOME.y - cy);
+  for (const g of grabs.values()) if (g.mode === 'press') { fx += 40 * (g.x - g.ox - cx); fy += 40 * (g.y - g.oy - cy); }
+  cvx = (cvx + fx * dt) * Math.exp(-5 * dt); cvy = (cvy + fy * dt) * Math.exp(-5 * dt);
+  cx += cvx * dt + (mx - cx) * .02; cy += cvy * dt + (my - cy) * .02;
+  for (let i = 0; i < N; i++) {
+    const p = P[i], o = restOff(i), a = P[(i + N - 1) % N], b = P[(i + 1) % N];
+    let ax = 70 * (cx + o.x - p.x) + 260 * (a.x + b.x - 2 * p.x);
+    let ay = 70 * (cy + o.y - p.y) + 260 * (a.y + b.y - 2 * p.y);
+    for (const g of grabs.values()) if (g.mode === 'pull' && g.w[i]) { ax += 520 * g.w[i] * (g.sx[i] + g.x - g.ox - p.x); ay += 520 * g.w[i] * (g.sy[i] + g.y - g.oy - p.y); }
+    p.vx = (p.vx + ax * dt) * Math.exp(-3.2 * dt); p.vy = (p.vy + ay * dt) * Math.exp(-3.2 * dt);
+  }
+  for (const p of P) {
+    p.x += p.vx * dt; p.y += p.vy * dt;
+    if (p.y > FLOOR) { p.y = FLOOR; p.vy = Math.min(0, p.vy) * -.2; p.vx *= .9; }
+    p.x = Math.max(4, Math.min(W - 4, p.x)); if (p.y < 4) { p.y = 4; p.vy = 0; }
+  }
+}
+function inside(x, y) {     // point-in-polygon on the ring
+  let c = false;
+  for (let i = 0, j = N - 1; i < N; j = i++) { const a = P[i], b = P[j]; if ((a.y > y) !== (b.y > y) && x < (b.x - a.x) * (y - a.y) / (b.y - a.y) + a.x) c = !c; }
+  return c;
+}
+const edgeDist = (x, y) => Math.min(...P.map(p => Math.hypot(p.x - x, p.y - y)));
+/* a point inside the slime given by angle position u (0..1 around the ring) and depth t (0 centre .. 1 edge) – decorations move with the slime */
+function local(u, t) {
+  const f = ((u % 1) + 1) % 1 * N, i = Math.floor(f) % N, k = f - Math.floor(f), a = P[i], b = P[(i + 1) % N];
+  return { x: cx + t * (a.x + (b.x - a.x) * k - cx), y: cy + t * (a.y + (b.y - a.y) * k - cy) };
+}
+
+/* ================= look ================= */
+const colOf = id => (COLORS.find(c => c[0] === id) || COLORS[0])[2];
+function shade(hex, k) {    // k < 0 darker, k > 0 lighter
+  const n = parseInt(hex.slice(1), 16), r = n >> 16, g = n >> 8 & 255, b = n & 255;
+  const f = v => Math.round(k < 0 ? v * (1 + k) : v + (255 - v) * k);
+  return `rgb(${f(r)},${f(g)},${f(b)})`;
+}
+const seeded = (n, f) => { let s = 7; const r = () => (s = (s * 16807) % 2147483647) / 2147483647; return Array.from({ length: n }, () => f(r)); };
+const GLITTER = seeded(90, r => ({ u: r(), t: Math.sqrt(r()) * .92, ph: r() * 6.3, sz: 1 + r() * 2.2, hue: r() * 360 }));
+const BEADS = seeded(26, r => ({ u: r(), t: Math.sqrt(r()) * .85, sz: .045 + r() * .025, c: ['#FFFFFF', '#FFF59D', '#F8BBD0', '#B3E5FC', '#C5E1A5'][Math.floor(r() * 5)] }));
+const BUBBLES = [];         // little air bubbles after a poke
+let mix = null;             // { from, to, amt, u, t } while a new colour is being stirred in
+let blink = 0, look = { x: 0, y: 0 }, t0 = performance.now();
+function path() {
+  ctx.beginPath();
+  for (let i = 0; i <= N; i++) {
+    const a = P[i % N], b = P[(i + 1) % N], m = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+    if (i === 0) ctx.moveTo(m.x, m.y); else ctx.quadraticCurveTo(a.x, a.y, m.x, m.y);
+  }
+  ctx.closePath();
+}
+function fillBody(col, alpha) {
+  const g = ctx.createRadialGradient(cx - R * .45, cy - R * .5, R * .1, cx, cy, R * 1.5);
+  g.addColorStop(0, shade(col, .55)); g.addColorStop(.45, col); g.addColorStop(1, shade(col, -.35));
+  ctx.globalAlpha = alpha; ctx.fillStyle = g; ctx.fill(); ctx.globalAlpha = 1;
+}
+function draw(now) {
+  const T = (now - t0) / 1000, has = id => save.extras.includes(id), glow = has('glow');
+  $('#stage').classList.toggle('glow', glow);
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  // table
+  ctx.fillStyle = glow ? '#141a3a' : '#FCE4EC'; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = glow ? '#1d2550' : '#F8BBD0'; ctx.fillRect(0, FLOOR, W, H - FLOOR);
+  ctx.strokeStyle = glow ? 'rgba(255,255,255,.06)' : 'rgba(255,255,255,.6)'; ctx.lineWidth = 1;
+  for (let x = 20; x < W; x += 40) { ctx.beginPath(); ctx.moveTo(x, FLOOR); ctx.lineTo(x, H); ctx.stroke(); }
+  // shadow
+  ctx.fillStyle = 'rgba(0,0,0,.12)'; ctx.beginPath(); ctx.ellipse(cx, FLOOR + 2, R * 1.2 * (1 + squash * .5), 5, 0, 0, Math.PI * 2); ctx.fill();
+  const col = colOf(save.color), clear = save.color === 'clear';
+  path();
+  if (glow) { ctx.save(); ctx.shadowColor = col; ctx.shadowBlur = 40; fillBody(shade(col, .2), clear ? .6 : 1); ctx.restore(); }
+  else fillBody(col, clear ? .55 : 1);
+  ctx.save(); path(); ctx.clip();
+  if (mix) {                                            // the new colour spreads where the finger stirs
+    const c = local(mix.u, mix.t), r = R * (.25 + mix.amt * 1.6);
+    ctx.beginPath();
+    for (let a = 0; a <= 64; a++) { const an = a / 64 * Math.PI * 2, w = 1 + .12 * Math.sin(an * 5 + T * 3) * (1 - mix.amt); ctx.lineTo(c.x + Math.cos(an) * r * w, c.y + Math.sin(an) * r * w * .85); }
+    const g = ctx.createRadialGradient(c.x, c.y, 0, c.x, c.y, r); g.addColorStop(0, colOf(mix.to)); g.addColorStop(.85, colOf(mix.to)); g.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = g; ctx.fill();
+  }
+  if (has('marble')) {                                  // white swirls that move with the slime
+    ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.lineCap = 'round';
+    for (let s = 0; s < 3; s++) {
+      ctx.lineWidth = R * (.07 - s * .015); ctx.beginPath();
+      for (let k = 0; k <= 40; k++) { const q = local(s * .33 + k / 40 * .9, .25 + .6 * k / 40); k ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y); }
+      ctx.stroke();
+    }
+  }
+  if (has('pearl')) {
+    const g = ctx.createLinearGradient(cx - R * 1.3, cy - R, cx + R * 1.3, cy + R), o = (Math.sin(T * .8) + 1) / 2;
+    g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(Math.max(0, o - .2), 'rgba(255,200,240,.0)'); g.addColorStop(o, 'rgba(255,255,255,.45)');
+    g.addColorStop(Math.min(1, o + .15), 'rgba(180,240,255,.3)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  }
+  if (has('beads')) BEADS.forEach(b => {
+    const q = local(b.u, b.t), r = R * b.sz;
+    ctx.fillStyle = b.c; ctx.beginPath(); ctx.arc(q.x, q.y, r, 0, 7); ctx.fill();
+    ctx.strokeStyle = 'rgba(0,0,0,.15)'; ctx.lineWidth = 1; ctx.stroke();
+    ctx.fillStyle = 'rgba(255,255,255,.8)'; ctx.beginPath(); ctx.arc(q.x - r * .35, q.y - r * .35, r * .3, 0, 7); ctx.fill();
+  });
+  const gl = ['gold', 'silver', 'rainbow'].filter(has);
+  if (gl.length) GLITTER.forEach((g, i) => {
+    const kind = gl[i % gl.length], q = local(g.u, g.t), tw = .4 + .6 * Math.abs(Math.sin(T * 2.2 + g.ph));
+    ctx.fillStyle = kind === 'gold' ? `rgba(255,213,79,${tw})` : kind === 'silver' ? `rgba(255,255,255,${tw})` : `hsla(${(g.hue + T * 60) % 360},95%,65%,${tw})`;
+    const s = g.sz * (R / 100);
+    ctx.beginPath(); ctx.moveTo(q.x, q.y - s * 2); ctx.lineTo(q.x + s * .6, q.y); ctx.lineTo(q.x, q.y + s * 2); ctx.lineTo(q.x - s * .6, q.y); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(q.x - s * 2, q.y); ctx.lineTo(q.x, q.y + s * .6); ctx.lineTo(q.x + s * 2, q.y); ctx.lineTo(q.x, q.y - s * .6); ctx.fill();
+  });
+  for (let i = BUBBLES.length - 1; i >= 0; i--) {
+    const b = BUBBLES[i], q = local(b.u, b.t); b.life -= 1 / 60; if (b.life <= 0) { BUBBLES.splice(i, 1); continue; }
+    ctx.strokeStyle = `rgba(255,255,255,${b.life})`; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(q.x, q.y, b.r * (1.3 - b.life * .3), 0, 7); ctx.stroke();
+  }
+  ctx.restore();
+  // glossy shine and outline
+  const s1 = local(.86, .62), s2 = local(.8, .45);
+  ctx.fillStyle = 'rgba(255,255,255,.55)'; ctx.beginPath(); ctx.ellipse(s1.x, s1.y, R * .22, R * .1, -.5, 0, 7); ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.beginPath(); ctx.arc(s2.x + R * .2, s2.y + R * .05, R * .05, 0, 7); ctx.fill();
+  path(); ctx.strokeStyle = glow ? shade(col, .4) : shade(col, -.45); ctx.lineWidth = 3; ctx.stroke();
+  if (has('eyes')) drawFace(T);
+}
+function drawFace(T) {
+  const e1 = local(.93, .45), e2 = local(.07, .45), m = local(0, .12), r = R * .13;
+  const pressed = squash > .12 || [...grabs.values()].some(g => g.mode === 'pull');
+  const closed = (T % 4) > 3.85 || blink > 0;
+  [e1, e2].forEach(e => {
+    if (closed || pressed) { ctx.strokeStyle = '#263238'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(e.x - r * .8, e.y); ctx.quadraticCurveTo(e.x, e.y + (pressed ? -r * .6 : r * .5), e.x + r * .8, e.y); ctx.stroke(); return; }
+    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.ellipse(e.x, e.y, r, r * 1.15, 0, 0, 7); ctx.fill(); ctx.strokeStyle = '#263238'; ctx.lineWidth = 2; ctx.stroke();
+    const dx = look.x - e.x, dy = look.y - e.y, d = Math.hypot(dx, dy) || 1, k = Math.min(r * .4, d * .05);
+    ctx.fillStyle = '#263238'; ctx.beginPath(); ctx.arc(e.x + dx / d * k, e.y + dy / d * k, r * .5, 0, 7); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(e.x + dx / d * k - r * .15, e.y + dy / d * k - r * .2, r * .17, 0, 7); ctx.fill();
+  });
+  ctx.strokeStyle = '#263238'; ctx.lineWidth = 3; ctx.beginPath();
+  if (pressed) ctx.ellipse(m.x, m.y + r * .3, r * .45, r * .55, 0, 0, 7); else ctx.arc(m.x, m.y - r * .2, r * .6, .2, Math.PI - .2);
+  ctx.stroke();
+  if (blink > 0) blink -= 1 / 60;
+}
+
+/* ================= touch: poke, pull the edge, press the middle, stir ================= */
+function localOf(x, y) {      // inverse of local(): nearest ring position and depth
+  let best = 0, bd = 1e9; P.forEach((p, i) => { const d = Math.atan2(p.y - cy, p.x - cx) - Math.atan2(y - cy, x - cx), dd = Math.abs(Math.atan2(Math.sin(d), Math.cos(d))); if (dd < bd) { bd = dd; best = i; } });
+  const e = P[best], t = Math.min(1, Math.hypot(x - cx, y - cy) / (Math.hypot(e.x - cx, e.y - cy) || 1));
+  return { u: best / N, t };
+}
+const pos = ev => { const r = cv.getBoundingClientRect(); return { x: ev.clientX - r.left, y: ev.clientY - r.top }; };
+cv.addEventListener('pointerdown', ev => {
+  const { x, y } = pos(ev), ins = inside(x, y), ed = edgeDist(x, y);
+  look = { x, y };
+  if (!ins && ed > R * .35) return;
+  try { cv.setPointerCapture(ev.pointerId); } catch (e) { /* synthetic or finished pointer */ }
+  cv.classList.add('grab');
+  const g = { x, y, ox: x, oy: y, t: performance.now(), moved: 0, mode: ins && ed > R * .32 ? 'press' : 'pull' };
+  if (g.mode === 'pull') {
+    const rad = R * .75; g.w = []; g.sx = []; g.sy = [];
+    P.forEach((p, i) => { const d = Math.hypot(p.x - x, p.y - y); g.w[i] = d < rad ? (1 - d / rad) ** 1.5 : 0; g.sx[i] = p.x; g.sy[i] = p.y; });
+    squelch(.3, 300, 900, .18);
+  } else { g.ox = x - cx; g.oy = y - cy; g.x = x; g.y = y; squelch(.35, 900, 250, .3); buzz(10); }
+  grabs.set(ev.pointerId, g); updateSquash(); $('#tip').hidden = true;
+});
+cv.addEventListener('pointermove', ev => {
+  const g = grabs.get(ev.pointerId), p = pos(ev); look = p;
+  if (!g) return;
+  const d = Math.hypot(p.x - g.x, p.y - g.y); g.moved += d; g.x = p.x; g.y = p.y;
+  if (mix && d > 0 && inside(p.x, p.y)) {                  // stirring
+    mix.amt = Math.min(1, mix.amt + d / (R * 9)); const l = localOf(p.x, p.y); mix.u += (l.u - mix.u) * .05; mix.t += (l.t - mix.t) * .05;
+    if (Math.random() < d / 120) squelch(.18, 500, 1100, .12);
+    if (mix.amt >= 1) { save.color = mix.to; mix = null; store(); renderShelf(); SFX.buy(); toast('Gotowe! Piękny kolor!'); }
+  }
+  if (g.mode === 'pull' && Math.random() < d / 300) squelch(.12, 200, 500, .15);
+});
+function release(ev) {
+  const g = grabs.get(ev.pointerId); if (!g) return;
+  grabs.delete(ev.pointerId); updateSquash(); if (!grabs.size) cv.classList.remove('grab');
+  if (g.moved < 10 && performance.now() - g.t < 300) poke(g.mode === 'press' ? g.ox + cx : g.ox, g.mode === 'press' ? g.oy + cy : g.oy);
+  else if (g.mode === 'pull') { pop(260, 80, .18, .14); buzz(15); }
+  else { squelch(.3, 250, 700, .25); }
+}
+cv.addEventListener('pointerup', release); cv.addEventListener('pointercancel', release);
+function updateSquash() { squashTarget = [...grabs.values()].some(g => g.mode === 'press') ? .3 : 0; }
+function poke(x, y) {
+  P.forEach(p => { const d = Math.hypot(p.x - x, p.y - y); if (d < R * .9) { const k = (1 - d / (R * .9)) * 420, l = Math.hypot(cx - p.x, cy - p.y) || 1; p.vx += (cx - p.x) / l * k; p.vy += (cy - p.y) / l * k; } });
+  squashV += 2.2;
+  const l = localOf(x, y); for (let i = 0; i < 3; i++) BUBBLES.push({ u: l.u + (Math.random() - .5) * .04, t: Math.max(.1, l.t - Math.random() * .2), r: 3 + Math.random() * 5, life: 1 });
+  pop(500 + Math.random() * 300, 150); buzz(12); blink = .25;
+}
+
+/* ================= loop ================= */
+let last = performance.now();
+function frame(now) {
+  const dt = Math.min(.05, (now - last) / 1000); last = now;
+  for (let s = 0; s < 4; s++) step(dt / 4);
+  draw(now);
+  requestAnimationFrame(frame);
+}
+
+/* ================= shelf ================= */
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.remove('hide'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.add('hide'), 2200); }
+function hud() { $('#drops').textContent = `💧 ${save.drops}`; $('#sound').textContent = save.sound ? '🔊' : '🔇'; }
+function renderShelf() {
+  $('#colors').innerHTML = COLORS.map(([id, name, hex, price]) => {
+    const own = owns(id), sel = (mix ? mix.to : save.color) === id;
+    return `<button class="item${sel ? ' sel' : ''}${own ? '' : ' locked'}" data-c="${id}"><span class="dot" style="background:${hex}"></span>${name}${own ? '' : ` <span class="price">🔒 ${price} 💧</span>`}</button>`;
+  }).join('');
+  $('#extras').innerHTML = EXTRAS.map(([id, name, icon, price]) => {
+    const own = owns(id), on = save.extras.includes(id);
+    return `<button class="item${on ? ' sel' : ''}${own ? '' : ' locked'}" data-x="${id}">${icon} ${name}${own ? (on ? ' ✓' : '') : ` <span class="price">🔒 ${price} 💧</span>`}</button>`;
+  }).join('');
+  $('#topics').innerHTML = 'Pytania: ' + TOPICS.map(([id, name]) => `<button data-t="${id}" class="${save.topic === id ? 'sel' : ''}">${name}</button>`).join('');
+  hud();
+}
+function buy(item) {
+  const [id, name] = item, price = item[item.length - 1];
+  if (save.drops < price) { SFX.bad(); toast(`Potrzebujesz ${price} 💧 – masz ${save.drops}. Odpowiedz na pytania!`); sayS(`Potrzebujesz jeszcze ${kropli(price - save.drops)}. Odpowiedz na pytanie!`); return false; }
+  save.drops -= price; save.owned.push(id); store(); SFX.buy(); toast(`Nowy składnik: ${name}!`); track(`kupiono ${name}`); return true;
+}
+$('#colors').addEventListener('click', ev => {
+  const b = ev.target.closest('[data-c]'); if (!b) return; const c = COLORS.find(x => x[0] === b.dataset.c);
+  if (!owns(c[0]) && !buy(c)) return;
+  if (c[0] === save.color && !mix) { renderShelf(); return; }
+  if (c[0] === save.color) mix = null;
+  else { mix = { to: c[0], amt: 0, u: 0, t: .2 }; toast('Mieszaj palcem w slimie, aż cały zmieni kolor!'); sayS('Mieszaj palcem w slimie, aż cały zmieni kolor!'); }
+  renderShelf();
+});
+$('#extras').addEventListener('click', ev => {
+  const b = ev.target.closest('[data-x]'); if (!b) return; const x = EXTRAS.find(e => e[0] === b.dataset.x);
+  if (!owns(x[0])) { if (!buy(x)) return; save.extras.push(x[0]); }
+  else if (save.extras.includes(x[0])) save.extras = save.extras.filter(e => e !== x[0]);
+  else { save.extras.push(x[0]); SFX.click(); }
+  store(); renderShelf(); squelch(.2, 600, 1200, .15);
+});
+$('#topics').addEventListener('click', ev => { const b = ev.target.closest('[data-t]'); if (!b) return; save.topic = b.dataset.t; store(); renderShelf(); SFX.click(); });
+$('#sound').addEventListener('click', () => { save.sound = !save.sound; store(); hud(); if (!save.sound && 'speechSynthesis' in window) speechSynthesis.cancel(); });
+
+/* ================= question card ================= */
+const ov = $('#ov');
+function closeOv() { ov.hidden = true; ov.innerHTML = ''; if ('speechSynthesis' in window) speechSynthesis.cancel(); }
+function ask() {
+  const Q = (TOPICS.find(t => t[0] === save.topic) || TOPICS[0])[2]();
+  let wrong = 0;
+  ov.hidden = false;
+  ov.innerHTML = `<div class="qcard"><h2>💧 Pytanie</h2><div class="sub">Dobra odpowiedź za pierwszym razem = 2 krople, za drugim = 1</div>
+    <div class="q">${esc(Q.q)} <button class="pill" data-a="read" style="background:#ECEFF1;color:#263238;padding:4px 10px" aria-label="przeczytaj">🔈</button></div>
+    ${Q.show ? `<div class="show">${Q.show}</div>` : ''}${Q.html || ''}${Q.swatch ? slimeSwatch(Q.swatch) : ''}
+    <div class="qopts">${Q.opts.map((o, i) => `<button data-i="${i}">${esc(o)}</button>`).join('')}</div>
+    <div class="after" id="after"></div><div class="row" id="next"></div></div>`;
+  sayS(Q.say || Q.q);
+  ov.querySelector('[data-a="read"]').onclick = () => sayS(Q.say || Q.q);
+  ov.querySelector('.qopts').onclick = ev => {
+    const b = ev.target.closest('[data-i]'); if (!b || ov.querySelector('.qopts button.ok')) return;
+    if (+b.dataset.i !== Q.ok) { wrong++; b.classList.add('bad'); SFX.bad(); sayS('Spróbuj jeszcze raz.'); if (wrong >= 2) { ov.querySelectorAll('.qopts button')[Q.ok].classList.add('ok'); finish(0); } return; }
+    b.classList.add('ok'); finish(wrong ? 1 : 2);
+  };
+  function finish(got) {
+    save.drops += got; save.answered++; store(); hud();
+    if (got) { SFX.ok(); pop(900, 400, .1, .1); }
+    $('#after').innerHTML = (got ? `+${got} 💧 ` : '') + (Q.after || '');
+    sayS((got ? `Brawo! Dostajesz ${kropli(got)}. ` : 'Zapamiętaj: ') + (Q.after || ''));
+    if (save.answered % 5 === 0) track(`${save.answered} pytań`);
+    $('#next').innerHTML = '<button class="bigbtn" data-a="more">Jeszcze jedno pytanie</button><button class="bigbtn alt" data-a="back">Wracam do slime\'a</button>';
+    $('#next').onclick = ev => { const a = ev.target.closest('[data-a]'); if (!a) return; if (a.dataset.a === 'more') ask(); else closeOv(); };
+  }
+}
+$('#ask').addEventListener('click', ask);
+
+/* ================= start ================= */
+function intro() {
+  ov.hidden = false;
+  ov.innerHTML = `<div class="qcard"><h2>🧪 Robo Slime Lab</h2>
+    <p>Cześć! To laboratorium slime'ów Robo.</p>
+    <p><b>Stukaj</b> w slime'a, <b>ciągnij</b> go za brzeg i <b>przyciśnij</b> środek, żeby go zgnieść.</p>
+    <p>Za dobre odpowiedzi dostajesz <b>krople 💧</b>. Za krople kupisz nowe kolory, brokat, kuleczki i oczka.</p>
+    <div class="row"><button class="bigbtn go" data-a="go">Zaczynamy!</button></div></div>`;
+  ov.querySelector('[data-a="go"]').onclick = () => { ac(); closeOv(); sayS("Stukaj, ciągnij i gnieć slime'a. Za dobre odpowiedzi dostajesz krople."); if (window.roboPlayer) roboPlayer('slime'); track('start'); };
+}
+addEventListener('resize', resize);
+resize(); renderShelf(); intro(); requestAnimationFrame(frame);
+window._slime = { P, BANKS: TOPICS, save: () => save, poke, get mix() { return mix; }, speechParts, ask };   // used by tests only
+</script>
+</body>
+</html>
