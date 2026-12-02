@@ -17,7 +17,7 @@
 </head>
 <body>
 <div class="wrap" id="app"></div>
-<script src="../wspolne/robo.js?v=9c463f64"></script>
+<script src="../wspolne/robo.js?v=9a1afb48"></script>
 <script>
 const { rnd, pick, shuffle, sample, coin, pt } = Robo;
 
@@ -501,13 +501,70 @@ function genMul(i) {
     after: `${a} × ${b} = ${b} × ${a} = ${p}`, options: numOpts(a, 3, 1, 10, [b, p]) };
 }
 
+/* ---------- division (dividend up to 30), written with ":" like at school ---------- */
+function divPair() {                       // [dividend, divisor, quotient]
+  const b = between(2, 5), q = between(1, Math.min(10, Math.floor(30 / b)));
+  return [b * q, b, q];
+}
+const STORY_DIV = [                        // [fixed divisor (0 = random), (d, b, q) => [text, after, English]]
+  [0, (d, b, q) => [`Robo rozkłada po równo ${d} ${plural(d, 'ciastko', 'ciastka', 'ciastek')} na ${b} talerzach. Ile ciastek jest na jednym talerzu?`,
+    `${d} : ${b} = ${q}. Na jednym talerzu ${plural(q, 'jest', 'są', 'jest')} ${q} ${plural(q, 'ciastko', 'ciastka', 'ciastek')}.`,
+    `Robo puts ${d} biscuits equally on ${b} plates. How many biscuits are on one plate?`]],
+  [4, (d, b, q) => [`Kot ma 4 łapy. Robo naliczył ${d} ${plural(d, 'łapę', 'łapy', 'łap')}. Ile jest kotów?`,
+    `${d} : 4 = ${q}. ${plural(q, 'Jest', 'Są', 'Jest')} ${q} ${plural(q, 'kot', 'koty', 'kotów')}.`,
+    `A cat has 4 legs. Robo counted ${d} legs. How many cats are there?`]],
+  [2, (d, b, q) => [`Rower ma 2 koła. W garażu jest ${d} kół. Ile jest rowerów?`,
+    `${d} : 2 = ${q}. ${plural(q, 'Jest', 'Są', 'Jest')} ${q} ${plural(q, 'rower', 'rowery', 'rowerów')}.`,
+    `A bike has 2 wheels. There are ${d} wheels in the garage. How many bikes are there?`]],
+  [5, (d, b, q) => [`Jedna ręka ma 5 palców. Robo policzył ${d} palców. Ile to rąk?`,
+    `${d} : 5 = ${q}. To ${q} ${plural(q, 'ręka', 'ręce', 'rąk')}.`,
+    `One hand has 5 fingers. Robo counted ${d} fingers. How many hands is that?`]],
+  [3, (d, b, q) => [`Do jednego trójkąta potrzeba 3 patyczków. Robo ma ${d} patyczków. Ile trójkątów ułoży?`,
+    `${d} : 3 = ${q}. Robo ułoży ${q} ${plural(q, 'trójkąt', 'trójkąty', 'trójkątów')}.`,
+    `You need 3 sticks for one triangle. Robo has ${d} sticks. How many triangles can he make?`]],
+];
+function genDiv(i) {
+  const mode = i % 6;
+  if (mode === 0) {                                        // compute
+    const [d, b, q] = divPair();
+    return { key: 'd0' + d + ':' + b, t: 'Ile to jest?', p: 'Dzielenie to rozdzielanie po równo.', say: `Ile to jest ${d} podzielić przez ${b}?`, en: `What is ${d} divided by ${b}?`,
+      prompt: eq(`${d} : ${b} = ${Q}`), cls: 'three', after: `${d} : ${b} = ${q}, bo ${b} × ${q} = ${d}`, options: numOpts(q, 3, 1, 15, [q + 1, b, d - b]) };
+  }
+  if (mode === 1) {                                        // picture: d things shared equally into b groups
+    const b = between(2, 5), q = between(2, Math.min(6, Math.floor(30 / b))), d = b * q, e = pick(MUL_ITEMS);
+    return { key: 'd1' + d + ':' + b, t: 'Podziel po równo', p: 'Policz, ile jest w jednej grupie.', say: `${d} rzeczy podzielono po równo na ${b} ${plural(b, 'grupę', 'grupy', 'grup')}. Ile jest w jednej grupie?`,
+      en: `${d} things were shared equally into ${b} groups. How many are in one group?`, prompt: `<div style="width:100%">${groups(b, q, e)}${eq(`${d} : ${b} = ${Q}`, true)}</div>`, cls: 'three',
+      after: `${d} : ${b} = ${q}`, options: numOpts(q, 3, 1, 15, [q + 1, b, q - 1]) };
+  }
+  if (mode === 2) {                                        // from multiplication to division
+    const [d, b, q] = divPair();
+    return { key: 'd2' + d + ':' + b, t: 'Pomóż sobie mnożeniem', p: 'Dzielenie sprawdzamy mnożeniem.', say: `Wiesz, że ${b} razy ${q} to ${d}. Ile to jest ${d} podzielić przez ${b}?`,
+      en: `${b} times ${q} is ${d}. So what is ${d} divided by ${b}?`, prompt: eq(`${b} × ${q} = ${d}<br>${d} : ${b} = ${Q}`, true), cls: 'three',
+      after: `${b} × ${q} = ${d}, więc ${d} : ${b} = ${q}`, options: numOpts(q, 3, 1, 15, [b, d, q + 1]) };
+  }
+  if (mode === 3) {                                        // missing divisor
+    const [d, b, q] = divPair();
+    return { key: 'd3' + d + ':' + b, t: 'Jakiej liczby brakuje?', p: 'Przez ile trzeba podzielić? Pomóż sobie mnożeniem.', say: `${d} podzielić przez ile równa się ${q}?`,
+      en: `${d} divided by what equals ${q}?`, prompt: eq(`${d} : ${Q} = ${q}`), cls: 'three', after: `${d} : ${b} = ${q}, bo ${b} × ${q} = ${d}`, options: numOpts(b, 3, 1, 15, [q, b + 1, b - 1]) };
+  }
+  if (mode === 4) {                                        // story
+    const [fix, f] = pick(STORY_DIV), b = fix || between(2, 5), q = between(2, Math.floor(30 / b) > 6 ? 6 : Math.floor(30 / b)), d = b * q, [txt, aft, en] = f(d, b, q);
+    return { key: 'd4' + txt.slice(0, 6) + d + ':' + b, t: 'Zadanie z treścią', p: 'Przeczytaj i podziel.', say: txt, en, prompt: `<div class="stmt">${txt}</div>`, cls: 'three',
+      after: aft, options: numOpts(q, 3, 1, 15, [q + 1, q - 1, d - b]) };
+  }
+  const n = 2 * between(2, 15), h = n / 2;                 // half
+  return { key: 'd5' + n, t: 'Ile to jest połowa?', p: 'Połowa to podzielić przez 2.', say: `Ile to jest połowa z ${n}?`, en: `What is half of ${n}?`,
+    prompt: eq(`połowa z ${n} = ${Q}`, true), cls: 'three', after: `Połowa z ${n} to ${h}, bo ${n} : 2 = ${h}`, options: numOpts(h, 3, 1, 15, [h + 1, h - 1, n]) };
+}
+
 Robo.start({
   id: 'robo-mat-2c', lang: 'pl-PL', rate: .95,
   title: 'Robo liczy', sub: 'Matematyka · klasa 2c',
-  intro: '<b>Cześć! Jestem Robo.</b> Odwiedź planety i zbieraj gwiazdki ★. <b>Nowe:</b> Mnożenie (na razie do 30). Na końcu zrób <b>Lot próbny</b> – to taki sprawdzian ze wszystkiego.',
+  intro: '<b>Cześć! Jestem Robo.</b> Odwiedź planety i zbieraj gwiazdki ★. <b>Nowe:</b> Mnożenie i Dzielenie (na razie do 30). Na końcu zrób <b>Lot próbny</b> – to taki sprawdzian ze wszystkiego.',
   back: '../',
   levels: [
     { id: 'mul', icon: '✖️', name: 'Mnożenie', pl: 'razy, do 30', col: '#7E57C2', ring: '#FFE082', gen: genMul },
+    { id: 'div', icon: '➗', name: 'Dzielenie', pl: 'podziel po równo, do 30', col: '#26C6DA', ring: '#F8BBD0', gen: genDiv },
     { id: 'temp', icon: '🌡️', name: 'Termometr', pl: 'stopnie, powyżej i poniżej zera', col: '#E53935', ring: '#B3E5FC', gen: genTemp },
     { id: 'litre', icon: '🥛', name: 'Litr', pl: 'pojemność, pół i ćwierć litra', col: '#29B6F6', ring: '#FFF59D', gen: genLitre },
     { id: 'add', icon: '➕', name: 'Dodawanie', pl: 'suma, składniki, przez 10', col: '#66BB6A', ring: '#FFF59D', gen: genAdd },
