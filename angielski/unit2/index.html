@@ -212,6 +212,38 @@
   .opts.list .opt { font-size: 22px; }
   .row2 { display: flex; gap: 18px; align-items: center; justify-content: center; flex-wrap: wrap; }
   @media (max-width: 640px) { .tp { font-size: 30px; width: 46px; height: 54px; } .emo { font-size: 84px; } .opt .emo { font-size: 48px; } .crow { font-size: 18px; } }
+
+  .nw { font: 700 11px 'Andika', sans-serif; color: #fff; background: #43A047; border-radius: 9px; padding: 1px 7px; vertical-align: 3px; }
+  /* Sentence Builder: word tiles, coloured by their job in the sentence (same colours as in wycinanki-unit2.pdf) */
+  .r-who { --c: #1E88E5; --b: #DCEEFD; } .r-have { --c: #FB8C00; --b: #FFE9CC; } .r-ive { --c: #FB8C00; --b: linear-gradient(100deg, #DCEEFD 34%, #FFE9CC 40%); }
+  .r-got { --c: #43A047; --b: #DDF3DE; } .r-art { --c: #8E24AA; --b: #F2DFF6; } .r-noun { --c: #E0AC00; --b: #FFF7D1; } .r-dot { --c: #78909C; --b: #ECEFF1; } .r-link { --c: #EC407A; --b: #FDE0EA; }
+  .slot.w { width: auto; min-width: 56px; padding: 0 12px; height: 58px; font: 700 28px 'Andika', sans-serif; color: var(--ink); }
+  .slot.w.done { background: var(--b); border: 3px solid var(--c); border-radius: 14px; animation: pop .3s; }
+  .tile.w { width: auto; min-width: 54px; height: 60px; padding: 0 16px; font: 700 28px 'Andika', sans-serif; background: var(--b); box-shadow: 0 5px 0 var(--c); border: 2px solid var(--c); }
+  .cue { display: flex; align-items: center; justify-content: center; gap: 14px; flex-wrap: wrap; }
+  .cue .emo { font-size: 76px; } .cue .mk { font-size: 54px; line-height: 1; } .cue .plx { font-size: 24px; font-weight: 700; color: #546E7A; }
+  .letter { text-align: left; background: #F4F9FF; border: 2px solid #90CAF9; border-radius: 16px; padding: 12px 18px; font-size: 20px; line-height: 1.55; max-width: 640px; }
+
+  /* Robo Cinema: animated lesson */
+  .cinebtn { background: linear-gradient(100deg, #4A148C, #AD1457); color: #fff; margin: 0 0 16px; }
+  .cinebtn span { color: #fff; opacity: .9; } .cinebtn .emo { font-size: 48px; }
+  .screen { background: #14213D; border: 8px solid #37474F; border-radius: 22px; min-height: 380px; padding: 22px 14px; color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; text-align: center; }
+  .screen .pl { font-size: clamp(19px, 3vw, 24px); line-height: 1.4; max-width: 660px; }
+  .screen .pl b { color: #FFD54F; }
+  .screen .show { display: flex; gap: 18px; justify-content: center; align-items: center; flex-wrap: wrap; }
+  .screen .show .emo { font-size: 88px; animation: pop .5s backwards; } .screen .show .mk { font-size: 60px; }
+  .screen figure { margin: 0; animation: cin .5s backwards; } .screen figure .emo { font-size: 62px; } .screen figcaption { font-size: 22px; font-weight: 700; }
+  .blocks { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+  .blk { background: var(--b); border: 3px solid var(--c); border-radius: 14px; padding: 5px 14px; font-size: clamp(26px, 5vw, 42px); font-weight: 700; color: #263238; animation: cin .5s backwards; white-space: nowrap; }
+  .blk .gone { display: inline-block; max-width: 1.6em; overflow: hidden; vertical-align: bottom; color: #E53935; animation: gone 1s 2.6s forwards; }
+  .blk .apo { display: inline-block; max-width: 0; opacity: 0; color: #E53935; animation: apo .5s 3.5s forwards; }
+  @keyframes cin { from { opacity: 0; transform: translateY(-46px) scale(.6); } }
+  @keyframes gone { 40% { opacity: 1; transform: translateY(-14px) rotate(20deg); max-width: 1.6em; } to { opacity: 0; max-width: 0; transform: translateY(-50px) rotate(90deg); } }
+  @keyframes apo { from { transform: translateY(-40px); } to { opacity: 1; max-width: .5em; transform: none; } }
+  .turn { visibility: hidden; font-weight: 700; font-size: 22px; background: #FFC107; color: #263238; border-radius: 30px; padding: 6px 20px; } .turn.on { visibility: visible; animation: pulse 1s infinite; }
+  .cinctl { display: flex; justify-content: center; align-items: center; gap: 12px; margin-top: 16px; flex-wrap: wrap; } .cinctl .btn:disabled { opacity: .4; }
+  @media (max-width: 560px) { .slot.w, .tile.w { font-size: 22px; height: 50px; padding: 0 10px; min-width: 42px; } .cue .emo { font-size: 58px; } .letter { font-size: 17px; } .screen { min-height: 330px; } .screen .show .emo { font-size: 62px; } .screen figure .emo { font-size: 44px; } .screen figcaption { font-size: 17px; } .cinctl .btn { padding: 10px 16px; font-size: 17px; } }
+  @media (prefers-reduced-motion: reduce) { .blk .gone { display: none; } .blk .apo { max-width: none; opacity: 1; } }
 </style>
 <!-- Anonymous visit counter (GoatCounter, no cookies); roboTrack(name) records an event such as a finished level. -->
 <script data-goatcounter="https://robo-klasa-2c.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
@@ -656,8 +688,69 @@ function genSpell() {
     say: w, prompt: emo(e), after: w };
 }
 
-const GENS = [genFamily, genTree, genThisIs, genGot, genHave, genPets, genSpell];
-function genMixed(i) { return GENS[i % GENS.length](rnd(6)); }
+/* ---- Sentence Builder: tap the words in the right order ---- */
+const role = t => /^(I|you)$/.test(t) ? 'who' : t === "I've" ? 'ive' : /^(Have|have|haven't|This|is)$/.test(t) ? 'have' : t === 'got' ? 'got'
+  : /^(a|an|two|three|my)$/.test(t) ? 'art' : /^[.?,]$/.test(t) ? 'dot' : /^(and|but|Yes|No)$/.test(t) ? 'link' : 'noun';
+const joinTokens = t => t.join(' ').replace(/ ([.?,])/g, '$1');
+const BUILD = [                               // article/number, noun, picture, Polish accusative, Polish genitive (after "nie mam")
+  ['a', 'brother', '👦', 'brata', 'brata'], ['a', 'sister', '👧', 'siostrę', 'siostry'], ['an', 'aunt', '👩‍🦰', 'ciocię', 'cioci'], ['an', 'uncle', '🧔', 'wujka', 'wujka'],
+  ['a', 'cousin', '🧒', 'kuzyna', 'kuzyna'], ['a', 'grandma', '👵', 'babcię', 'babci'], ['a', 'dog', '🐶', 'psa', 'psa'], ['a', 'cat', '🐱', 'kota', 'kota'], ['a', 'horse', '🐴', 'konia', 'konia'],
+  ['two', 'brothers', '👦👦', 'dwóch braci', 'dwóch braci'], ['two', 'sisters', '👧👧', 'dwie siostry', 'dwóch sióstr'], ['two', 'cats', '🐱🐱', 'dwa koty', 'dwóch kotów'], ['two', 'dogs', '🐶🐶', 'dwa psy', 'dwóch psów'],
+];
+function genBuild(i) {
+  const mode = i % 4;
+  if (mode === 3) {                                           // longer sentence with "but", as in the notebook
+    const [x, y] = sample(BUILD.filter(b => b[0] !== 'two'), 2), tokens = ["I've", 'got', x[0], x[1], 'but', 'I', "haven't", 'got', y[0], y[1], '.'];
+    return order(tokens, `<span class="mk">✔️</span>${emo(x[2])}<span class="mk">❌</span>${emo(y[2])}`, `Mam ${x[3]}, ale nie mam ${y[4]}.`, []);
+  }
+  const b = pick(mode === 1 ? BUILD.filter(x => x[0] !== 'two') : BUILD), extra = b[0] === 'an' ? ['a'] : b[0] === 'a' ? ['an'] : [];
+  if (mode === 0) return order(["I've", 'got', b[0], b[1], '.'], `<span class="mk">✔️</span>${emo(b[2])}`, `Mam ${b[3]}.`, extra);
+  if (mode === 1) return order(['I', "haven't", 'got', b[0], b[1], '.'], `<span class="mk">❌</span>${emo(b[2])}`, `Nie mam ${b[4]}.`, extra);
+  return order(['Have', 'you', 'got', b[0], b[1], '?'], `<span class="mk">❓</span>${emo(b[2])}`, `Czy masz ${b[3]}?`, extra);
+}
+function order(tokens, cue, pl, extra) {
+  const text = joinTokens(tokens);
+  return { key: 'or' + text, kind: 'order', tokens, extra, t: 'Build the sentence!', p: extra.length ? 'Stukaj słowa po kolei. Uwaga: jeden klocek (a / an) jest niepotrzebny!' : 'Stukaj słowa po kolei.',
+    say: null, prompt: `<div class="cue">${cue}<div class="plx">${pl}</div></div>`, after: text };
+}
+/* ---- Detective: typical mistakes of this unit ---- */
+function genFix(i) {
+  const mode = i % 5;
+  const q = (e, p, ok, bad) => ({ key: 'fx' + ok + mode, t: 'Which sentence is correct?', p, say: null, prompt: emo(e), cls: 'list', after: ok,
+    options: shuffle([ok, ...bad]).map(o => ({ html: o, ok: o === ok })) });
+  if (mode === 0) { const w = pick(['aunt', 'uncle']), h = pick(["I've got", "I haven't got", 'Have you got']), z = h[0] === 'H' ? '?' : '.';
+    return q(REL[w], 'Które zdanie jest bez błędu? Pomyśl: a czy an?', `${h} an ${w}${z}`, [`${h} a ${w}${z}`, `${h} ${w}${z}`]); }
+  if (mode === 1) { const w = pick(['sister', 'brother', 'cousin', 'grandma']);
+    return q(REL[w], 'Które zdanie jest bez błędu? Nie zgub małego słówka!', `I've got a ${w}.`, [`I've got ${w}.`, `I've got an ${w}.`]); }
+  if (mode === 2) { const w = pick(['sister', 'brother', 'dog', 'cat']), e = REL[w] || PETS.find(p => p.w === w).e;
+    return q(e + e, 'Które zdanie jest bez błędu? Tu są dwie sztuki!', `I've got two ${w}s.`, [`I've got two ${w}.`, `I've got a two ${w}s.`]); }
+  if (mode === 3) { const x = pick(BUILD.filter(b => b[0] !== 'two'));
+    return q(x[2], 'Jak napisać „nie mam”? Sprawdź każdą literę.', `I haven't got ${x[0]} ${x[1]}.`, [`I have't got ${x[0]} ${x[1]}.`, `I got haven't ${x[0]} ${x[1]}.`]); }
+  const x = pick(BUILD);
+  return q(x[2], 'Sprawdź wielką literę i apostrof.', `I've got ${x[0]} ${x[1]}.`, [`i've got ${x[0]} ${x[1]}.`, `Ive got ${x[0]} ${x[1]}.`]);
+}
+/* ---- Letter: read and find the information ---- */
+function genLetter(i) {
+  const name = pick(['Lily', 'Tom', 'Emma', 'Ben', 'Zoe', 'Max']), age = 6 + rnd(5), [hair, eyes] = [pick(['brown', 'black', 'red', 'blond']), pick(['blue', 'green', 'brown'])];
+  const sib = shuffle(['a big sister', 'a baby sister', 'a big brother', 'a baby brother', 'a twin sister', 'a twin brother', 'two sisters', 'two brothers']);
+  const rel = shuffle(['an aunt', 'an uncle', 'a cousin']), pets = shuffle(['a dog', 'a cat', 'a rabbit', 'a horse', 'two cats', 'two dogs']);
+  const letter = `<div class="letter">Dear Friend,<br>Hello! I'm ${name}. I'm ${NW[age]}. I've got ${hair} hair and ${eyes} eyes. I've got a mum and a dad. I've got ${sib[0]}. I've got ${rel[0]} but I haven't got ${rel[1]}. I've got ${pets[0]}. I like animals!<br>Love, ${name}</div>`;
+  const ask = (t, p, ok, bad, after) => ({ key: 'lt' + t + name + ok, t, p, say: null, prompt: letter, cls: 'words', after, options: shuffle([ok, ...bad]).map(o => ({ html: o, ok: o === ok })) });
+  const rest = (a, x) => sample(a.filter(y => y !== x), 2);
+  switch (i % 6) {
+    case 0: return ask('How old?', 'Przeczytaj list. Ile lat ma autor listu?', NW[age], rest(['six', 'seven', 'eight', 'nine', 'ten'], NW[age]), `I'm ${NW[age]}.`);
+    case 1: return ask('Family?', 'Kto jest w rodzinie? Znajdź w liście.', sib[0], [sib[1], sib[2]], `I've got ${sib[0]}.`);
+    case 2: return ask('Pets?', 'Jakie zwierzę jest w liście?', pets[0], [pets[1], pets[2]], `I've got ${pets[0]}.`);
+    case 3: return ask("I haven't got…", 'Kogo autor listu NIE ma?', rel[1], [rel[0], sib[0]], `I haven't got ${rel[1]}.`);
+    case 4: return ask('Hair?', 'Jaki kolor włosów (hair) jest w liście?', hair, rest(['brown', 'black', 'red', 'blond'], hair), `I've got ${hair} hair.`);
+  }
+  const truth = coin(), s = truth ? `I've got ${rel[0]}.` : `I've got ${rel[1]}.`;
+  return { key: 'ly' + name + s + truth, t: `${name}: „${s}”`, p: 'Czy to zdanie zgadza się z listem?', say: s, prompt: letter, cls: 'two', after: truth ? `Yes! ${s}` : `No! I haven't got ${rel[1]}.`,
+    options: [{ html: '✔️ Yes', ok: truth }, { html: '❌ No', ok: !truth }] };
+}
+
+const GENS = [genFamily, genTree, genThisIs, genGot, genHave, genPets, genSpell, genBuild, genFix, genLetter];
+function genMixed(i) { return GENS[i % GENS.length](rnd(30)); }
 
 const LEVELS = [
   { id: 'family', icon: '👪', name: 'Family Planet', pl: 'mum, dad, sister, brother, grandma…', col: '#66BB6A', ring: '#FFF59D', gen: genFamily },
@@ -666,6 +759,9 @@ const LEVELS = [
   { id: 'got', icon: '✅', name: "I've got Planet", pl: "I've got / I haven't got, a / an", col: '#FFB300', ring: '#80DEEA', gen: genGot },
   { id: 'have', icon: '❓', name: 'Have you got? Planet', pl: "Have you got…? Yes, I have / No, I haven't", col: '#BA68C8', ring: '#FFCC80', gen: genHave },
   { id: 'pets', icon: '🐶', name: 'Pet Planet', pl: 'dog, cat, horse, two cats', col: '#FF8A65', ring: '#B3E5FC', gen: genPets },
+  { id: 'build', icon: '🧩', name: 'Sentence Builder', pl: "Ułóż zdanie: I've got / I haven't got / Have you got", col: '#7986CB', ring: '#FFE082', gen: genBuild, isNew: true },
+  { id: 'fix', icon: '🔍', name: 'Detective Planet', pl: 'Znajdź zdanie bez błędu', col: '#E57373', ring: '#C5E1A5', gen: genFix, isNew: true },
+  { id: 'letter', icon: '✉️', name: 'Letter Planet', pl: 'Czytanie listu', col: '#4DD0E1', ring: '#F8BBD0', gen: genLetter, isNew: true },
   { id: 'spell', icon: '🔤', name: 'Spelling Planet', pl: 'Literowanie słówek', col: '#4DB6AC', ring: '#FFAB91', gen: genSpell },
 ];
 const TEST = { id: 'test', name: 'Test Flight', pl: 'Sprawdzian próbny – wszystko razem', gen: genMixed, n: 15 };
@@ -695,15 +791,16 @@ function showHome() {
     + (allDone ? `<div class="done-banner">${icon('rocket', C.orange)}<div><b>Mission complete! Robo has met the whole family!</b> Wszystkie planety zaliczone – spróbuj zdobyć 3 gwiazdki na każdej i zrób „Test Flight”!</div></div>` : '')
     + `<div class="hello">${icon('robot', robo)}<p><b class="en">Hello! I'm Robo. This is my family!</b> Lecę odwiedzić całą rodzinę – mamę, tatę, babcię, dziadka, ciocię, wujka i kuzyna.
         Leć ze mną po planetach i zbieraj gwiazdki ★. Na koniec zrób <b>Test Flight</b> – to taki próbny sprawdzian.</p></div>
+       <button class="testbtn cinebtn" data-act="cinema">${emo('🎬')}<div><b>Robo Cinema</b><span>Film-lekcja: jak powiedzieć „mam”, „nie mam” i „czy masz?”. Oglądaj, słuchaj i powtarzaj!</span></div></button>
        <div class="planets">${LEVELS.map((l, i) => `<button class="planet" data-level="${i}">
-         ${planetOrb(l.col, l.ring, i + 1, l.icon)}<div class="nm">${l.name}</div><div class="pl">${l.pl}</div>
+         ${planetOrb(l.col, l.ring, i + 1, l.icon)}<div class="nm">${l.name}${l.isNew ? ' <small class="nw">NOWE</small>' : ''}</div><div class="pl">${l.pl}</div>
          <div class="stars3">${[1, 2, 3].map(s => star((best[l.id] || 0) >= s)).join('')}</div></button>`).join('')}</div>
        <button class="testbtn" data-level="test">${icon('rocket', C.orange)}<div><b>Test Flight</b><span>Próbny sprawdzian: 15 pytań ze wszystkiego, bez podpowiedzi.</span></div>
          <div class="best">${best.test != null ? `Rekord: ${best.test}/15` : ''}</div></button>
        <div class="foot">Dla rodzica: Robo czyta słowa po angielsku (głos przeglądarki; przycisk 🔊 powtarza).
          Na iPhonie: wyłącz tryb cichy (przełącznik z boku telefonu), podgłośnij i dotknij planety – dźwięk włącza się po pierwszym dotknięciu.
          Gwiazdki: ★★★ bez pomyłki, ★★ 1–2 pomyłki, ★ za ukończenie. Postęp zapisuje się w tej przeglądarce.
-         <button data-act="reset">Wyzeruj postęp</button><br><a href="../unit1/">← Unit 1 „My favourite things”</a> · <a href="../../">Wszystkie pomoce klasy 2c</a></div>`;
+         <button data-act="reset">Wyzeruj postęp</button><br>Do druku: <a href="karty-unit2.pdf">karty i próbny sprawdzian (PDF)</a> · <a href="wycinanki-unit2.pdf">wycinanki (PDF)</a><br><a href="../unit1/">← Unit 1 „My favourite things”</a> · <a href="../../">Wszystkie pomoce klasy 2c</a></div>`;
 }
 let state = null;
 function track(what) { try { if (window.roboTrack) window.roboTrack(`angielski unit2 · ${what}`); } catch (e) { /* never break the game */ } }
@@ -729,7 +826,14 @@ function showQuestion() {
   const q = state.qs[state.idx];
   state.qMistakes = 0; state.lock = false; state.spellPos = 0;
   let body;
-  if (q.kind === 'spell') {
+  if (q.kind === 'order') {
+    const all = [...q.tokens, ...q.extra];
+    let words = shuffle(all);
+    for (let t = 0; t < 10 && words.slice(0, 3).join() === q.tokens.slice(0, 3).join(); t++) words = shuffle(all);
+    body = `<div class="prompt">${q.prompt}</div>
+      <div class="slots">${q.tokens.map((_, i) => `<div class="slot w${i === 0 ? ' cur' : ''}"></div>`).join('')}</div>
+      <div class="tiles">${words.map((w, i) => `<button class="tile w r-${role(w)}" data-tile="${i}" data-l="${w}">${w}</button>`).join('')}</div>`;
+  } else if (q.kind === 'spell') {
     let letters = shuffle([...q.word]);
     for (let t = 0; t < 10 && letters.join('') === q.word && q.word.length > 1; t++) letters = shuffle([...q.word]);
     body = `<div class="prompt">${q.prompt}</div>
@@ -788,14 +892,15 @@ function onOption(i, el) {
 }
 function onTile(el) {
   if (state.lock || el.classList.contains('used')) return;
-  const q = state.qs[state.idx], need = q.word[state.spellPos];
+  const q = state.qs[state.idx], seq = q.tokens || q.word, need = seq[state.spellPos];
   if (el.dataset.l === need) {
     el.classList.add('used');
     const slots = app.querySelectorAll('.slot');
     slots[state.spellPos].textContent = need; slots[state.spellPos].classList.remove('cur');
+    if (q.tokens) slots[state.spellPos].classList.add('done', 'r-' + role(need));
     state.spellPos++;
     tone([660 + state.spellPos * 40], .07);
-    if (state.spellPos >= q.word.length) correct(q); else slots[state.spellPos].classList.add('cur');
+    if (state.spellPos >= seq.length) correct(q); else slots[state.spellPos].classList.add('cur');
   } else {
     el.classList.remove('bad'); void el.offsetWidth; el.classList.add('bad'); wrong();
     if (state.qMistakes >= 2 && state.lv !== TEST) {
@@ -836,13 +941,73 @@ function confetti() {
   }
 }
 
+/* =================== Robo Cinema: an animated lesson (Polish explanation + English sentence + "now you!") =================== */
+let plVoice = null;
+function loadPlVoice() {
+  if (!('speechSynthesis' in window)) return;
+  let top = -1;
+  speechSynthesis.getVoices().forEach(v => {
+    if (!/^pl/i.test(v.lang || '')) return;
+    const id = `${v.name} ${v.voiceURI}`, s = 50 + (/natural|neural/i.test(id) ? 40 : 0) + (/premium|enhanced/i.test(id) ? 30 : 0) + (/google/i.test(id) ? 25 : 0) - (ROBOTIC.test(id) ? 40 : 0);
+    if (s > top) { top = s; plVoice = v; }
+  });
+}
+let cinUtt = [];                              // keep references, see lastUtterance
+function sayParts(parts) {                    // [['pl', text], ['en', text]…] read one after another
+  if (!soundOn || !('speechSynthesis' in window)) return;
+  if (!voice) loadVoices();
+  if (!plVoice) loadPlVoice();
+  stopSpeech();
+  cinUtt = parts.map(([lang, text]) => {
+    const u = new SpeechSynthesisUtterance(text), v = lang === 'pl' ? plVoice : voice;
+    u.lang = lang === 'pl' ? 'pl-PL' : 'en-GB'; if (v) u.voice = v; u.rate = lang === 'pl' ? .95 : .78; u.pitch = 1.1; return u;
+  });
+  sayTimer = setTimeout(() => { sayTimer = null; cinUtt.forEach(u => speechSynthesis.speak(u)); if (speechSynthesis.paused) speechSynthesis.resume(); }, 180);
+}
+const people = ws => `<div class="show">${ws.map((w, i) => `<figure style="animation-delay:${.3 + i * .5}s">${emo(REL[w])}<figcaption>${w}</figcaption></figure>`).join('')}</div>`;
+const pic2 = (mk, e) => `<div class="show">${mk ? `<span class="mk">${mk}</span>` : ''}${emo(e)}</div>`;
+const blocks = (s, from = .4) => `<div class="blocks">${s.split(' ').map((t, i) => `<span class="blk r-${role(t.replace(/<.*?>/g, ''))}" style="animation-delay:${from + i * .45}s">${t}</span>`).join('')}</div>`;
+const CINEMA = [                              // pl: explanation (text and voice), en: sentences to repeat, html: the picture
+  { pl: 'Dzisiaj powiesz po angielsku, kogo masz w rodzinie. <b>This is my…</b> – to jest mój albo moja.', spl: 'Dzisiaj powiesz po angielsku, kogo masz w rodzinie.', en: 'This is my family.', html: pic2('', '👨‍👩‍👧‍👦') + blocks('This is my family .') },
+  { pl: 'Najbliższa rodzina. Powtarzaj słówka!', en: 'mum, dad, sister, brother, grandma, granddad', html: people(['mum', 'dad', 'sister', 'brother', 'grandma', 'granddad']) },
+  { pl: 'Dalsza rodzina i dzidziuś. <b>Cousin</b> to kuzyn i kuzynka.', spl: 'Dalsza rodzina i dzidziuś.', en: 'aunt, uncle, cousin, baby sister', html: people(['aunt', 'uncle', 'cousin', 'baby sister']) },
+  { pl: '✔️ Kiedy coś <b>masz</b>, mówisz:', spl: 'Kiedy kogoś masz, mówisz:', en: "I've got a sister.", html: pic2('✔️', '👧') + blocks("I've got a sister .") },
+  { pl: '„I have got” skracamy. Litery <b>ha</b> uciekają, a w ich miejsce wskakuje apostrof!', spl: 'To zdanie skracamy. Dwie litery uciekają, a w ich miejsce wskakuje apostrof!', en: "I've got.", html: `<div class="blocks"><span class="blk r-ive">I<span class="apo">'</span><span class="gone">&nbsp;ha</span>ve</span><span class="blk r-got">got</span></div>` },
+  { pl: '❌ Kiedy czegoś <b>nie masz</b>, mówisz:', spl: 'Kiedy kogoś nie masz, mówisz:', en: "I haven't got a brother.", html: pic2('❌', '👦') + blocks("I haven't got a brother .") },
+  { pl: 'Tu ucieka litera <b>o</b> ze słowa <b>not</b>. Zostaje n, apostrof, t.', spl: 'Tu ucieka jedna litera, a w jej miejsce wskakuje apostrof.', en: "I haven't got.", html: `<div class="blocks"><span class="blk r-who">I</span><span class="blk r-have">haven<span class="gone">o</span><span class="apo">'</span>t</span><span class="blk r-got">got</span></div>` },
+  { pl: '❓ Kiedy <b>pytasz</b>, słowo <b>Have</b> wskakuje na sam początek!', spl: 'Kiedy pytasz, zmienia się kolejność. Posłuchaj:', en: 'Have you got a cat?', html: pic2('❓', '🐱') + blocks('Have you got a cat ?') },
+  { pl: 'Tak odpowiadasz: tak ✔️ albo nie ❌.', spl: 'A tak odpowiadasz.', en: "Yes, I've got a cat. No, I haven't got a cat.", html: blocks("Yes , I've got a cat .", .3) + blocks("No , I haven't got a cat .", 3.4) },
+  { pl: 'Jedna osoba: <b>a</b>. Ale przed a, e, i, o, u mówimy <b>an</b>!', spl: 'Uwaga na małe słówka. Posłuchaj różnicy:', en: 'a brother, a sister, an aunt, an uncle', html: `<div class="show">${blocks('a brother')}${blocks('a sister', 1.3)}</div><div class="show">${blocks('an aunt', 2.3)}${blocks('an uncle', 3.3)}</div>` },
+  { pl: 'Więcej niż jeden? Dodaj <b>s</b> na końcu i nie mów „a”.', spl: 'Więcej niż jeden? Na końcu słowa dodaj literę s.', en: "I've got two brothers.", html: pic2('✔️', '👦👦') + blocks("I've got two brothers .") },
+  { pl: 'Łączymy dwa zdania: <b>but</b> znaczy „ale”.', spl: 'A teraz długie zdanie, jak w zeszycie.', en: "I've got a sister but I haven't got a brother.", html: blocks("I've got a sister but") + blocks("I haven't got a brother .", 2.8) },
+];
+function showCinema(i, auto = true) {
+  const s = CINEMA[i], last = i === CINEMA.length - 1;
+  state = { cinema: i, auto };
+  app.innerHTML = topBar('Robo Cinema · film-lekcja', true) + `<div class="card">
+    <div class="screen"><div class="pl">${s.pl}</div>${s.html}<div class="turn" id="turn">🎤 Now you! Powtórz na głos</div></div>
+    <div class="cinctl"><button class="btn" data-cin="${i - 1}" ${i ? '' : 'disabled'}>◀</button>
+      <button class="btn" data-act="cinauto">${auto ? '⏸ Pauza' : '▶ Dalej samo'}</button><button class="btn" data-cin="${i}">🔁 Jeszcze raz</button>
+      ${last ? '<button class="btn green" data-act="cinend">🧩 Ułóż zdania!</button>' : `<button class="btn green" data-cin="${i + 1}">▶</button>`}<b>${i + 1} / ${CINEMA.length}</b></div></div>`;
+  sayParts([['pl', s.spl || s.pl.replace(/<.*?>/g, '')], ['en', s.en]]);
+  afterSpeech(6000, () => {
+    document.getElementById('turn')?.classList.add('on');
+    if (last) return track('Robo Cinema · koniec');
+    const st = state; setTimeout(() => { if (state === st && st.auto) showCinema(i + 1); }, 2500 + s.en.length * 70);
+  });
+}
+
 /* =================== events =================== */
 app.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.level != null) { const lv = b.dataset.level === 'test' ? TEST : LEVELS[+b.dataset.level]; say(lv.name); return startLevel(lv); }
   if (b.dataset.opt != null) return onOption(+b.dataset.opt, b);
   if (b.dataset.tile != null) return onTile(b);
+  if (b.dataset.cin != null) return showCinema(+b.dataset.cin, state && state.auto !== undefined ? state.auto : true);
   const act = b.dataset.act;
+  if (act === 'cinema') { track('Robo Cinema · start'); if (window.roboPlayer) roboPlayer('angielski unit2'); return showCinema(0); }
+  if (act === 'cinauto' && state) return showCinema(state.cinema, !state.auto);
+  if (act === 'cinend') { stopSpeech(); return startLevel(LEVELS.find(l => l.id === 'build')); }
   if (act === 'home') return showHome();
   if (act === 'say' && state && state.qs) { const q = state.qs[state.idx]; return say(q.say); }
   if (act === 'again' && state) return startLevel(state.lv);
